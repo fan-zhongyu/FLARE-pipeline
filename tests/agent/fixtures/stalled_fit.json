@@ -1,0 +1,82 @@
+{
+  "tool": "fit",
+  "ok": false,
+  "format": 1,
+  "run": "metabolic",
+  "until": "fit",
+  "stages": [
+    {
+      "stage": "bundle",
+      "number": 6,
+      "status": "done",
+      "seconds": 0
+    },
+    {
+      "stage": "graph",
+      "number": 7,
+      "status": "done",
+      "seconds": 0
+    },
+    {
+      "stage": "fit",
+      "number": 8,
+      "status": "failed",
+      "seconds": 0
+    }
+  ],
+  "messages": [
+    {
+      "stage": "fit",
+      "level": "error",
+      "code": "fit_not_converged",
+      "text": "FLARE did not converge: stage 2 stopped after 3 sweeps (line_search_stalled). No factors are reported.",
+      "data": {
+        "problems": "stage 2 stopped after 3 sweeps (line_search_stalled)",
+        "K": 3
+      }
+    }
+  ],
+  "state": "failed",
+  "convergence": {
+    "rows": [
+      {
+        "stage": 1,
+        "converged": true,
+        "reason": "converged",
+        "sweeps": 40,
+        "objective": 1234.57,
+        "u_steps": 0,
+        "u_stop": "converged",
+        "u_residual": 1.5e-14
+      },
+      {
+        "stage": 2,
+        "converged": false,
+        "reason": "line_search_stalled",
+        "sweeps": 12,
+        "objective": 1200.12,
+        "u_steps": 35,
+        "u_stop": "converged",
+        "u_residual": 3.2e-07
+      }
+    ],
+    "source": {
+      "run": "metabolic",
+      "stage": "fit",
+      "file": "diagnostics/convergence.tsv",
+      "key": [
+        "stage"
+      ]
+    }
+  },
+  "note": "The fit did not converge. There are no factors to report for this run.",
+  "error": {
+    "code": "fit_not_converged",
+    "text": "FLARE did not converge: stage 2 stopped after 3 sweeps (line_search_stalled). No factors are reported.",
+    "data": {
+      "problems": "stage 2 stopped after 3 sweeps (line_search_stalled)",
+      "K": 3
+    },
+    "stage": "fit"
+  }
+}

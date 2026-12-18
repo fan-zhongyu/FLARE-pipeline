@@ -1,0 +1,31 @@
+{
+  "name": "flare-reference-synthetic",
+  "version": "test-1",
+  "ancestry": "EUR",
+  "description": "Synthetic reference for the benchmark cases. Variants, genes and gene sets are made up; nothing here is genomic data.",
+  "files": {
+    "variants": {
+      "path": "variants.tsv.gz",
+      "sha256": "481f688ab20b208ba75b57ac99ff56971fd5c931ee724ba06e76edc857cdd083"
+    },
+    "baselineLD": {
+      "path": "baselineLD_features.tsv.gz",
+      "sha256": "7c196ee9cc1155f8f61f4d94397d5bf5e7f93ce76484eecc7d2f59e80750d4bc"
+    },
+    "genes": {
+      "path": "genes_tss.tsv",
+      "sha256": "6873517c005f37bef57f6ebe72f8e590e9f983890309a7ba179abef4812c0275",
+      "build": "GRCh37"
+    },
+    "gene_sets": {
+      "GO": {
+        "path": "gene_sets/GO.gmt",
+        "sha256": "2e610043661d55fba768e80e4f2b890cdaafc471c1dc8e6456851180ea55a7dd"
+      },
+      "Reactome": {
+        "path": "gene_sets/Reactome.gmt",
+        "sha256": "4540fca1367558f912fc1498a71d8e73b412f3f751d0f016c0470a08e20764da"
+      }
+    }
+  }
+}

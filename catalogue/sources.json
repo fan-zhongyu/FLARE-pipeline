@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "built": "2026-12-18",
+  "sources": {
+    "panukbb": {
+      "cohort": "UK Biobank",
+      "release": "Pan-UK Biobank, per-phenotype files",
+      "site": "https://pan.ukbb.broadinstitute.org",
+      "terms": "The terms of the release apply; read them at the site of the release before use.",
+      "listed": "The 137 traits of the Pan-UKBB panel that was run with this pipeline, European results. The release holds several thousand more phenotypes and results for five more ancestry groups; they are not listed.",
+      "list": "sources/panukbb_traits.tsv",
+      "files": "One file per phenotype of about 2 to 3 GB, with about 28 million variants and the results of every ancestry group and of the meta-analyses in columns of their own. Positions are GRCh37. Size and MD5 are those the release states; all 137 files were downloaded once and agreed with them.",
+      "preparation": "The pipeline reads one set of results at the variants of its reference package, which is a small part of such a file. Take the rows at the positions of the reference package and the columns chr, pos, ref, alt and those of the ancestry (for EUR: af_EUR, or af_cases_EUR and af_controls_EUR for a binary trait, beta_EUR, se_EUR, neglog10_pval_EUR, low_confidence_EUR) out of the file, leave out the rows the release marks as low confidence for the ancestry, and put the table into files/. The column names in `columns` are those of that table. The effect is that of the allele alt.",
+      "qc": "The quality flag the release gives the phenotype for the European results, as the release codes it."
+    },
+    "bbj2021": {
+      "cohort": "BioBank Japan",
+      "release": "BioBank Japan, 2021 release of binary and quantitative traits (NBDC Human Database, data set hum0197)",
+      "site": "https://humandbs.dbcls.jp",
+      "terms": "The terms of the data set apply; read them at the site of the database before use.",
+      "listed": "The 101 traits of the BBJ 120 panel that come from this release. The release holds more traits; they are not listed.",
+      "list": "sources/bbj_traits.tsv",
+      "files": "One zip archive per trait. It holds the table of the autosomes and, for some traits, a table for chromosome X and metadata. Positions are GRCh37. Sizes and checksums are not recorded. 35 of the 101 addresses were written by the pattern of the others and were never tried (url_checked: no).",
+      "preparation": "Take the autosomal table out of the archive (of the members that end in .gz or .txt and are not for chromosome X, the largest) and put it into files/. The column names in `columns` are those of that table; quantitative and binary traits have different layouts."
+    },
+    "bbj2018": {
+      "cohort": "BioBank Japan",
+      "release": "BioBank Japan, quantitative traits of Kanai et al. 2018 (NBDC Human Database, data set hum0014)",
+      "site": "https://humandbs.dbcls.jp",
+      "terms": "The terms of the data set apply; read them at the site of the database before use.",
+      "listed": "The 19 traits of the BBJ 120 panel that come from this release. The release holds more traits; they are not listed.",
+      "list": "sources/bbj_traits.tsv",
+      "files": "One zip archive per trait with the table of the autosomes. Positions are GRCh37. Sizes and checksums are not recorded.",
+      "preparation": "Take the table out of the archive and put it into files/. The column names in `columns` are those of that table. The run specification of the BBJ 120 panel read these 19 files with a smallest imputation quality of 0.7."
+    }
+  }
+}

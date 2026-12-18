@@ -1,0 +1,12 @@
+# Run directories and anything a run writes
+*.run/
+tests/benchmark/work/
+tests/unit/work/
+slurm/logs/
+# R session files
+.Rhistory
+.RData
+Rplots.pdf
+tests/agent/work/
+# The reference fit of the BBJ 120 rebuild, written by a job
+runs/bbj120/reference/

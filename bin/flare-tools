@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# flare-tools: the tool layer of the FLARE pipeline, for an agent or a
+# website backend. `flare-tools serve` is a local MCP server; `flare-tools
+# call` makes one call. See R/tools.R for what the tools are and the rules
+# they keep.
+#
+# Environment: as for flare-run, plus
+#   FLARE_TOOLS_SESSION  the session directory (same as --session)
+#   FLARE_TOOLS_ATLAS    published report bundles (same as --atlas)
+set -euo pipefail
+home="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+exec "${FLARE_RUN_RSCRIPT:-Rscript}" --vanilla "$home/R/tools_main.R" "$@"

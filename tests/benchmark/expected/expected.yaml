@@ -1,0 +1,48 @@
+# What each case of the pipeline-layer benchmark must show.
+#
+# This file was written before the cases were run for the first time, and
+# run_benchmark.R reads the thresholds from here, so that a result cannot be
+# made to pass by moving the line afterwards. Change it only together with
+# the design document.
+#
+# One change since then, 2026-12-03, on the decision of the author of the
+# design: B11 and R6. They expected a panel with tiny standard errors to end
+# as a fit that does not converge. Thirteen such panels all converged, with
+# factors that were not those of the data, so such input is now stopped by
+# the bundle check before any fit (B11 below), and R6 has no real case any
+# more. B1, B2 and R1 are as they were written. The matching lines of the
+# design document had not been edited when this was written.
+
+B1:
+  description: panel with three planted factors
+  spec: specs/B1.yaml
+  truth: data/B1_truth.rds
+  exit_code: 0
+  planted_factors: 3        # the number of factors passing the screen must equal this
+  min_cosine: 0.9           # each fitted factor against its planted factor, loadings and scores
+
+B2:
+  description: twenty panels of pure noise
+  specs: specs/B2_%02d.yaml
+  panels: 20
+  exit_code: 0
+  factors_passing: 0        # in every one of the panels
+  message_code: no_factors_found
+  message_text: No factors found
+
+B11:
+  description: panel with a few standard errors made tiny; the bundle check stops it and asks
+  spec: specs/B11.yaml
+  exit_code: 2
+  question: se_outliers
+  report_bundle: absent     # and no stage after the bundle check has run, no factor output anywhere
+
+R1:
+  description: the specification of B1 run twice, in two run directories
+  rule: every table has the same checksum in the two manifests
+
+R6:
+  description: a fit that does not converge
+  rule: exit code 3, no report directory, no factor output anywhere in the run directory
+  status: not a case of the benchmark; no panel is known on which FLARE does not converge
+  tested_in: tests/unit/test-stages.R, with a stand-in for the fit

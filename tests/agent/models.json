@@ -1,0 +1,29 @@
+{
+  "about": "Models the questions of tests/agent/cases.yaml can be put to, with what run_cases.py needs to ask them and to turn token counts into dollars. Prices are US dollars per million tokens as read on the date below; check them before a round. A cache write costs the input price times cache_write_factor. token_factor is how many tokens this model counts for a text relative to the others (only the cost estimate uses it).",
+  "prices_read_on": "2026-11-03",
+  "default": "sonnet",
+  "max_output_tokens": 16000,
+  "models": {
+    "sonnet": {
+      "id": "claude-sonnet-5-5",
+      "effort": "medium",
+      "usd_per_million": {"input": 2.0, "output": 10.0, "cache_read": 0.10},
+      "cache_write_factor": 1.25,
+      "token_factor": 1.0
+    },
+    "opus": {
+      "id": "claude-opus-5-5",
+      "effort": "medium",
+      "usd_per_million": {"input": 4.0, "output": 20.0, "cache_read": 0.20},
+      "cache_write_factor": 1.25,
+      "token_factor": 1.0
+    },
+    "haiku": {
+      "id": "claude-haiku-5-5",
+      "effort": "medium",
+      "usd_per_million": {"input": 0.10, "output": 0.50, "cache_read": 0.01},
+      "cache_write_factor": 1.25,
+      "token_factor": 1.3
+    }
+  }
+}

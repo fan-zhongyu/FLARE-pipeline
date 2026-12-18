@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# flare-chat: a conversation with the FLARE pipeline in plain language, with
+# a model account of your own. The assistant can do one kind of thing: call
+# the tools of `flare-tools` in the session directory. See agent/README.md.
+#
+# Environment: as for flare-tools, plus
+#   FLARE_AGENT_PYTHON   the Python that has the model library (default: python3)
+set -euo pipefail
+home="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+exec "${FLARE_AGENT_PYTHON:-python3}" "$home/agent/flare_chat.py" "$@"

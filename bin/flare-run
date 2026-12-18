@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# flare-run: the single entry point of the FLARE pipeline.
+#
+# Environment:
+#   FLARE_RUN_RSCRIPT    Rscript to use (default: Rscript on PATH)
+#   FLARE_RUN_RLIB       R library that holds FLARE, placed before the default ones
+#   FLARE_RUN_REFERENCE  reference data packages (same as --reference)
+set -euo pipefail
+home="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+# Linear algebra on one thread: with several threads the order of floating
+# point additions, and with it the last digits of a fit, can change from run
+# to run.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+exec "${FLARE_RUN_RSCRIPT:-Rscript}" --vanilla "$home/R/main.R" "$@"

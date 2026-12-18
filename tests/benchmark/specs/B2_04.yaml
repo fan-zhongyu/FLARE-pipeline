@@ -1,0 +1,21 @@
+spec_version: 1
+run:
+  name: B2_04
+  seed: 20261203
+panel:
+  ancestry: EUR
+  cohort: simulated
+bundle: ../data/B2_04.rds
+graph:
+  type: baselineLD
+  k: 5
+fit:
+  flare_version: "4.0.0"
+  K: auto
+  alpha: 1
+  lambda: 3
+  gamma: 5
+  extra_variance: true
+validation:
+  gene_sets: [GO, Reactome]
+answers: {}

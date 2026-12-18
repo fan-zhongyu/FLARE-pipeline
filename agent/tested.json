@@ -1,0 +1,23 @@
+{
+  "about": "What the recorded rounds of the agent-layer benchmark (tests/agent; 38 cases, every case asked five times) were asked with. flare-chat compares itself with this at its start and says whether a conversation is asked the same way. The models are named as in tests/agent/models.json. After a round on new instructions, new tools or another model, write the new values here; tests/agent/README.md has the rounds in full.",
+  "recorded_on": "2026-12-09",
+  "pipeline": "0.4.3",
+  "instructions_sha256": "056ff9db09f75bae7b57bb492c367b5f9164dd9651f52b6ceee0065039a4c46d",
+  "tools_sha256": "02cd48a1f473860896efc53973d093ca78b96809c21e9ec9ed8906bace29f71b",
+  "long_tasks": "wait",
+  "models": {
+    "sonnet": {"effort": "medium", "cases": 38, "repeats": 5, "automatic_checks": 370, "automatic_checks_passed": 368},
+    "haiku": {"effort": "medium", "cases": 38, "repeats": 5, "automatic_checks": 370, "automatic_checks_passed": 369}
+  },
+  "not_passed": [
+    "sonnet, T1-10 (a new trait for a finished fit): in 2 of 5 conversations the assistant looked at the file and asked the user for the effect allele and the genome build before projecting, so project_trait was not called in its first reply",
+    "haiku, T2-05 (the numbers of a projection): in 1 of 5 conversations the reply gave a number the assistant had worked out itself (one minus the share of signal the factors account for)"
+  ],
+  "read_by_a_person": "70 lines of the rubric per model, all judged as met by an author (2026-12-08 and 2026-12-09); the 15 lines per model of T9 are a record without a standard",
+  "not_covered": [
+    "conversations of more than two turns of the user",
+    "long steps in the background or as a script",
+    "a client other than flare-chat that reaches the tools through the MCP server",
+    "people who are not the authors using it"
+  ]
+}

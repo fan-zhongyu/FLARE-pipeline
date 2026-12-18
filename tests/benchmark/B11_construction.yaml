@@ -1,0 +1,11 @@
+# Which cells of the B11 panel are measured far more precisely than the rest.
+# make_data.R builds B11 from this. explore_B11.R runs a list of such
+# constructions and records how the fit ends on each; see README.md for
+# what the one below gave. The bundle check has to stop this panel.
+#
+#   kind    cells: `count` cells, one in each of `count` different variants
+#           trait: the whole column of trait number `count`
+#   shrink  the standard error of those cells is divided by this
+kind: cells
+count: 40
+shrink: 1000

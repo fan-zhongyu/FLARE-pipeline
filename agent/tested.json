@@ -17,7 +17,7 @@
   "not_covered": [
     "conversations of more than two turns of the user",
     "long steps in the background or as a script",
-    "a client other than flare-chat that reaches the tools through the MCP server",
+    "a client other than flare-chat that reaches the tools through the MCP server", "the prompts and resources of the MCP server", "the plugin (agent/plugin): its skill, which adds three workflow texts to the instructions, and its tool server in a client of its own", "the server that only reads and its HTTP entry (agent/hosted)",
     "people who are not the authors using it"
   ]
 }

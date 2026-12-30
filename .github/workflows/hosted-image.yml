@@ -1,0 +1,122 @@
+# Builds the image of the read-only tool server (agent/hosted/) and publishes it at
+# GitHub's container registry, as ghcr.io/<owner of this repository>/flare-tools.
+#
+# What goes into the image: the part of this repository the server needs, and the
+# published analyses listed in agent/hosted/atlas_sources.tsv, each file fetched from its
+# public address and compared with its SHA-256. Nothing else, and no secret.
+#
+# The image is published only when it was built, its own two build checks passed, and a
+# container started from it answered over HTTP. It runs when a file the image is made of
+# changes on the main branch, and when it is started by hand (Actions, "Run workflow").
+#
+# The steps use the programs of the runner (git, curl, docker) and no action from
+# elsewhere.
+name: Image of the read-only tool server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/hosted-image.yml
+      - agent/hosted/**
+      - agent/workflows/**
+      - bin/flare-tools
+      - R/**
+      - catalogue/**
+      - tests/agent/instructions.md
+      - VERSION
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: hosted-image
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Source of this commit
+        run: |
+          git init -q src
+          git -C src remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C src fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git -C src checkout -q FETCH_HEAD
+          echo "pipeline $(cat src/VERSION), commit ${GITHUB_SHA}"
+
+      - name: Published analyses, each file compared with its checksum
+        run: |
+          src/agent/hosted/fetch_atlas.sh src/agent/hosted/atlas_sources.tsv "${RUNNER_TEMP}/atlas"
+
+      - name: Folder the image is built from
+        run: |
+          pairs=()
+          for manifest in "${RUNNER_TEMP}"/atlas/*/manifest.json; do
+            report="$(dirname "${manifest}")"
+            pairs+=("$(basename "${report}")=${report}")
+          done
+          src/agent/hosted/build_folder.sh --public-source "${RUNNER_TEMP}/server" "${pairs[@]}"
+          cat "${RUNNER_TEMP}/server/CONTENTS.txt"
+
+      - name: Build the image (the build stops if one of its own checks fails)
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/flare-tools"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.version=$(cat src/VERSION)" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --label "org.opencontainers.image.description=FLARE tools that only read, over HTTP: published analyses and a catalogue of GWAS summary statistics" \
+            --tag "${image}:latest" --tag "${image}:${GITHUB_SHA::7}" \
+            "${RUNNER_TEMP}/server"
+          echo "IMAGE=${image}" >> "${GITHUB_ENV}"
+
+      - name: Start a container from the image and ask it over HTTP
+        run: |
+          stop() { echo "$1"; echo "--- what the container printed:"; docker logs flare-try || true; exit 1; }
+          ask() {
+            curl --silent --show-error --max-time 60 --request POST \
+              --header 'Content-Type: application/json' --header 'Accept: application/json, text/event-stream' \
+              --data "$1" http://127.0.0.1:8080/mcp
+          }
+          docker run --detach --name flare-try --publish 127.0.0.1:8080:8080 "${IMAGE}:latest"
+          up=""
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:8080/health; then up=yes; break; fi
+            sleep 2
+          done
+          echo
+          [ -n "${up}" ] || stop "The server did not answer within a minute."
+          answer="$(ask '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_fits","arguments":{}}}')" \
+            || stop "The request for list_fits failed."
+          grep -q 'ok[^a-z]*true.*fit[^a-z]*atlas/' <<< "${answer}" \
+            || stop "list_fits did not answer with the analyses of the atlas: ${answer}"
+          refused="$(ask '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fit","arguments":{}}}')" \
+            || stop "The request for a tool that is not served failed."
+          grep -q '"error"[^a-z]*code[^a-z]*-32602' <<< "${refused}" \
+            || stop "A tool that is not served was not refused: ${refused}"
+          echo "list_fits answered with the analyses; a tool that is not served was refused: ${refused}"
+          echo "user of the container: $(docker exec flare-try id -u)"
+          docker logs flare-try
+          docker rm --force flare-try > /dev/null
+
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<< "${TOKEN}"
+          docker push "${IMAGE}:${GITHUB_SHA::7}"
+          docker push "${IMAGE}:latest"
+          {
+            echo "Published \`${IMAGE}:${GITHUB_SHA::7}\` (also as \`latest\`)."
+            echo
+            echo "Pipeline $(cat src/VERSION), commit \`${GITHUB_SHA}\`."
+          } >> "${GITHUB_STEP_SUMMARY}"

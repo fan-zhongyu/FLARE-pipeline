@@ -1,0 +1,16 @@
+{
+  "name": "flare-pipeline",
+  "description": "The FLARE assistant as a plugin: instructions, workflows and the tools of the FLARE pipeline.",
+  "owner": {
+    "name": "Zhongyu Fan",
+    "url": "https://github.com/fan-zhongyu"
+  },
+  "plugins": [
+    {
+      "name": "flare",
+      "source": "./agent/plugin",
+      "description": "Run FLARE, a factor analysis of GWAS summary statistics across many traits, and read its results.",
+      "category": "science"
+    }
+  ]
+}

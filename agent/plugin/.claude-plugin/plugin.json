@@ -1,0 +1,20 @@
+{
+  "name": "flare",
+  "displayName": "FLARE",
+  "version": "0.5.0",
+  "description": "Run FLARE, a factor analysis of GWAS summary statistics across many traits, and read its results: the instructions and workflows of the FLARE assistant, and the tools of a FLARE pipeline installed on this machine.",
+  "author": {
+    "name": "Zhongyu Fan",
+    "url": "https://github.com/fan-zhongyu"
+  },
+  "homepage": "https://fan-zhongyu.github.io/FLARE-site/",
+  "repository": "https://github.com/fan-zhongyu/FLARE-pipeline",
+  "license": "MIT",
+  "keywords": ["genetics", "GWAS", "factor analysis", "pleiotropy"],
+  "mcpServers": {
+    "flare": {
+      "command": "bash",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/start.sh", "${CLAUDE_PROJECT_DIR}"]
+    }
+  }
+}

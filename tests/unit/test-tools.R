@@ -385,7 +385,7 @@ test_that("long tasks return at once, as a script or as a process that get_statu
   expect_identical(again$panel$variants, 1000L)
 })
 
-test_that("the MCP server answers the four requests and nothing else", {
+test_that("the MCP server answers its requests and nothing else", {
   session <- standin_session()
   ask <- function(...) {
     out <- mcp_handle(session, mcp_json(list(jsonrpc = "2.0", ...)))
@@ -393,7 +393,7 @@ test_that("the MCP server answers the four requests and nothing else", {
   }
   started <- ask(id = 1, method = "initialize", params = list(protocolVersion = "2024-11-05"))
   expect_identical(started$result$protocolVersion, "2024-11-05")
-  expect_identical(names(started$result$capabilities), "tools")
+  expect_identical(names(started$result$capabilities), c("tools", "prompts", "resources"))
   expect_identical(ask(id = 2, method = "initialize", params = list(protocolVersion = "1999-01-01"))$result$protocolVersion,
                    MCP_VERSIONS[[1]])
   expect_null(ask(method = "notifications/initialized"))
@@ -407,7 +407,8 @@ test_that("the MCP server answers the four requests and nothing else", {
   listed <- ask(id = 4, method = "tools/call", params = list(name = "list_fits"))
   expect_false(listed$result$isError)
   expect_identical(ask(id = 5, method = "tools/call", params = list(name = "shell"))$error$code, -32602L)
-  expect_identical(ask(id = 6, method = "resources/list")$error$code, -32601L)
+  expect_identical(ask(id = 6, method = "sampling/createMessage")$error$code, -32601L)
+  expect_identical(ask(id = 7, method = "server/discover")$error$code, -32601L)
   expect_identical(jsonlite::fromJSON(mcp_handle(session, "not json"))$error$code, -32700L)
 
   # the same through the real program, on standard input and output

@@ -226,7 +226,11 @@ Not tested:
   are short;
 - `--long-tasks script` and `background`;
 - people other than the authors using it;
-- any client other than `flare-chat` (next section).
+- any client other than `flare-chat`: the tool server in another client,
+  its prompts and resources, the plugin with its three workflow texts, and
+  the server that only reads behind its HTTP entry (next section). These
+  were checked without a model: the server answers as specified and a client
+  loads the plugin. No model was asked through any of them.
 
 Treat what the assistant says as a reading aid. The numbers of record are
 the tables of the report, which the pipeline writes with or without it.
@@ -243,10 +247,29 @@ bin/flare-chat --session lipids --mcp-config
 ```
 
 Give the client the text of `tests/agent/instructions.md` as its
-instructions. Two things are then different from `flare-chat`, and neither
-was tested: the client adds instructions of its own and may have tools of its
-own (reading files, running commands) that the rules above do not bind, and
-nothing is cleaned before it is sent.
+instructions. The server offers that text itself as the prompt
+`instructions`, word for word, and three more prompts that add a short
+workflow to it (`agent/workflows/`): `explore_published_analysis`,
+`run_new_analysis` and `project_new_trait`. It also offers a few small
+resources: the trait catalogue, and per published analysis its manifest and
+its table of factors.
+
+Three things are then different from `flare-chat`, and none was tested with
+a model: the client adds instructions of its own and may have tools of its
+own (reading files, running commands) that the rules above do not bind;
+nothing is cleaned before it is sent; and the three workflows are additions
+that the benchmark was not asked with.
+
+Two ready-made forms of this:
+
+- `agent/plugin/` is a plugin that brings the instructions and workflows as
+  a skill and starts the tools of the pipeline on your machine. Its README
+  says which clients take it and how to add it.
+- `agent/hosted/` puts the three tools that only read (`list_fits`,
+  `get_table`, `search_catalogue`) behind an HTTP address, for clients that
+  cannot start a program on your machine. `flare-tools serve --read-only`
+  is the switch: the other eleven tools are then not listed and a call of
+  one is refused.
 
 ## Options
 

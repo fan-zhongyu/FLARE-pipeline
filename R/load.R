@@ -13,7 +13,7 @@ load_pipeline <- function(home) {
   files <- c("util.R", "spec.R", "reference.R", "questions.R", "stage.R", "intake.R", "external.R",
              "stage_intake.R", "stage_ldsc.R", "stage_select.R", "stage_variants.R", "stage_covariance.R",
              "stage_bundle.R", "stage_graph.R", "stage_fit.R", "stage_validate.R",
-             "stage_report.R", "figures.R", "pipeline.R", "project.R", "cli.R", "tools.R", "catalogue.R", "tools_mcp.R",
+             "stage_report.R", "figures.R", "pipeline.R", "project.R", "cli.R", "tools.R", "catalogue.R", "agent_texts.R", "tools_mcp.R",
              "tools_cli.R")
   for (file in files) source(file.path(home, "R", file), local = FALSE, encoding = "UTF-8")
   invisible(home)

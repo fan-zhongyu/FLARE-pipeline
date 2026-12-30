@@ -6,6 +6,9 @@
 #   flare-tools serve --session <dir>       the tools as an MCP server on standard input and output
 #
 # Options of call and serve:
+#   --read-only           only the tools that read published fits and the trait catalogue
+#                         (list_fits, get_table, search_catalogue); the others are not
+#                         listed and a call of one is refused (or FLARE_TOOLS_READ_ONLY=1)
 #   --session <dir>       the session directory (or FLARE_TOOLS_SESSION)
 #   --atlas <dir>         published report bundles, one sub-directory each (or FLARE_TOOLS_ATLAS)
 #   --catalogue <dir>     a trait catalogue other than the one of the repository (or FLARE_TOOLS_CATALOGUE)
@@ -18,8 +21,8 @@
 tools_usage <- function() {
   say("Usage:")
   say("  flare-tools list")
-  say("  flare-tools call <tool> --session <dir> [--args <json> | --args-file <file>] [--atlas <dir>] [--reference <dir>] [--catalogue <dir>] [--long-tasks wait|background|script]")
-  say("  flare-tools serve --session <dir> [--atlas <dir>] [--reference <dir>] [--catalogue <dir>] [--long-tasks wait|background|script]")
+  say("  flare-tools call <tool> --session <dir> [--args <json> | --args-file <file>] [--atlas <dir>] [--reference <dir>] [--catalogue <dir>] [--long-tasks wait|background|script] [--read-only]")
+  say("  flare-tools serve --session <dir> [--atlas <dir>] [--reference <dir>] [--catalogue <dir>] [--long-tasks wait|background|script] [--read-only]")
 }
 
 flare_tools_main <- function(args, home) {
@@ -37,6 +40,10 @@ flare_tools_main <- function(args, home) {
     tools_usage()
     return(EXIT_SPEC)
   }
+  # --read-only stands by itself; every other option has a value
+  read_only <- "--read-only" %in% args || tolower(Sys.getenv("FLARE_TOOLS_READ_ONLY", "")) %in% c("1", "true", "yes")
+  args <- args[args != "--read-only"]
+  tools <- served_tools(read_only)
   parsed <- tryCatch(parse_arguments(args[-1L], c("session", "atlas", "reference", "catalogue", "long-tasks", "args", "args-file")),
                      error = function(e) e)
   if (inherits(parsed, "error")) {
@@ -59,7 +66,7 @@ flare_tools_main <- function(args, home) {
                           reference = if (is.null(reference)) NULL else normalizePath(reference, mustWork = FALSE),
                           long_tasks = mode, catalogue = setting("catalogue", "FLARE_TOOLS_CATALOGUE"))
   if (command == "serve") {
-    serve_mcp(session)
+    serve_mcp(session, tools = tools)
     return(EXIT_OK)
   }
   if (length(parsed$positional) != 1L) {
@@ -73,7 +80,7 @@ flare_tools_main <- function(args, home) {
     return(EXIT_SPEC)
   }
   envelope <- NULL
-  utils::capture.output(envelope <- call_tool(session, parsed$positional[[1L]], arguments))
+  utils::capture.output(envelope <- call_tool(session, parsed$positional[[1L]], arguments, tools))
   cat(tool_json(envelope, pretty = TRUE), "\n", sep = "")
   EXIT_OK
 }

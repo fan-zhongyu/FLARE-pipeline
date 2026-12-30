@@ -42,6 +42,11 @@ AGENT_WORKFLOWS <- list(
 # trait catalogue, start nothing and read no file a user handed in.
 READ_ONLY_SERVER_TOOLS <- c("list_fits", "get_table", "search_catalogue")
 
+# Where the pipeline is published. A server that only reads names it when it
+# opens: a client that was given nothing but the address of such a server has
+# no other way to learn where the tools that run an analysis are.
+PIPELINE_REPOSITORY <- "https://github.com/fan-zhongyu/FLARE-pipeline"
+
 # The tools a server offers, in the order of the pipeline.
 served_tools <- function(read_only = FALSE, tools = pipeline_tools()) {
   if (read_only) tools[names(tools) %in% READ_ONLY_SERVER_TOOLS] else tools

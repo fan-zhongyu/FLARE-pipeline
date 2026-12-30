@@ -15,6 +15,16 @@ analyses without installing anything.
 | `folder_README.md` | the README of that folder |
 | `../../.github/workflows/hosted-image.yml` | the recipe by which GitHub builds the image, tries it and publishes it |
 
+## The server that runs
+
+```text
+https://flare-tools.thankfulgrass-7c265742.northcentralus.azurecontainerapps.io/mcp
+```
+
+This is the deployment described under "What was checked", started from the
+published image. It may move or stop; the README at the top of the
+repository gives the current address.
+
 ## Which tools, and why only those
 
 `flare-tools serve --read-only` (or `FLARE_TOOLS_READ_ONLY=1`) lists and
@@ -24,7 +34,10 @@ and compute nothing, so the server needs neither FLARE nor LD score
 regression, PLINK 2 or reference data, and nothing a visitor sends can start
 a computation or write a file. The prompts and resources follow: a
 read-only server offers the instructions with a note on what it cannot do,
-and the one workflow that needs no other tool.
+and the one workflow that needs no other tool. A client that is given
+nothing but the address gets that note only when its user picks a prompt, so
+the server also says in its opening words that it only reads, and where the
+pipeline is to be had.
 
 ## Try it on your own machine
 
@@ -87,7 +100,8 @@ analysis, the trait catalogue, and this part of the pipeline's code.
 ## Deploy it on Azure Container Apps
 
 These are steps for whoever owns the Azure account. Nothing in this
-repository does them, and none of them was tried (see the end of this page).
+repository does them. What is known of one run of them is at the end of this
+page.
 
 Container Apps runs a container behind an HTTPS address of its own and
 stops it when nobody calls, so a server that is used now and then costs
@@ -186,19 +200,22 @@ Consumption:
 - an app that has no running copy costs nothing; the least number of copies
   is 0 unless you set it higher, the most is 10 unless you set it lower;
 - a request may take 240 seconds at most;
-- the image must be for Linux on x86-64.
+- the image must be for Linux on x86-64;
+- an app whose least number of copies is 0 pays the full rate for a copy
+  while it runs, and a copy keeps running for 300 seconds after its last
+  request. In the region North Central US the price list of 2026-12-30
+  gave 0.000024 USD for a vCPU-second and 0.000003 USD for a GiB-second:
+  at half a core and 1 GiB that is 0.054 USD for an hour beyond the free
+  amounts, and about 34 USD for a month in which the copy never stops.
 
 Not known:
 
-- whether the provider pulls a public image from GitHub's registry without
-  being given credentials. Its pages say in one place that a public image
-  needs none, and in another that a registry outside the provider has to be
-  configured in any case;
 - what the log workspace costs. The command creates it, and it is charged
   apart from the app;
 - which regions a student subscription allows. Users report in the
   provider's forum that a region outside the allowed ones is refused with
-  an error named `RequestDisallowedByAzure`; not tried;
+  an error named `RequestDisallowedByAzure`. North Central US was allowed
+  in the one student subscription the steps were run in;
 - how long the first request waits after the app had no running copy.
 
 ## What was checked, and what was not
@@ -228,9 +245,38 @@ container that fails stops the recipe before anything is published. Whether
 a given commit's image was built and published is on the repository's
 Actions page.
 
-Not done on that machine: the image takes R and the three packages from the
-distribution (R 4.5.0, jsonlite 1.9.1, yaml 2.3.10, digest 0.6.37), while
-the checks ran with R 4.5.2, jsonlite 2.0.0, yaml 2.3.12 and digest 0.6.39.
-None of the deployment steps above was run. No client has reached the
-server over the internet, and how many visitors it can serve at once was
-not measured.
+The image takes R and the three packages from the distribution (R 4.5.0,
+jsonlite 1.9.1, yaml 2.3.10, digest 0.6.37), while the checks on that
+machine ran with R 4.5.2, jsonlite 2.0.0, yaml 2.3.12 and digest 0.6.39.
+
+The deployment: on 2026-12-30 the owner of this repository ran the steps
+above in a student subscription, in the region North Central US, with the
+published image and without giving the provider credentials for the
+registry, and reported them done. The server at the address they gave was
+then asked from another machine, without a model: 54 requests (every table
+of the three analyses, both prompts, the eight resources, a search of the
+catalogue, two refusals) were answered exactly as the HTTP entry answers
+them from the folder the checks ran on; and a command-line client that was
+given only the address connected, listed the three tools and called
+`list_fits`, with a stand-in in place of the model.
+
+One conversation with a model: on 2026-12-30 the owner added the address to
+a chat application as a custom connector, which worked at the first try and
+without a login, and asked five questions that had been fixed beforehand, in
+two chats, each once. Every number in the five answers that was said to come
+from FLARE agrees with the tables, and nothing was claimed to have been run.
+The lines the server wrote for the second chat agree with the calls the
+application showed, call for call; those of the first chat were not
+collected. This is one recorded test with one application and one model, not
+an evaluation. Two things it showed: a chat application has tools of its own
+(a web search, a literature search) and used them beside the server's; and,
+asked to run an analysis on the user's own data, the model said that the
+server only reads and could not say where the pipeline is. The server has
+since said so in its opening words (`instructions` of its reply to
+`initialize`), with the address of the repository; that change was checked
+without a model and has not been tried in a conversation.
+
+Not done: no evaluation with a model has gone through the server, and the
+prompts were not used in the conversation above. How many visitors it can
+serve at once, and how long a first request waits after the app had no
+running copy, were not measured.

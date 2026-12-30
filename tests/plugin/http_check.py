@@ -117,6 +117,10 @@ def main():
                       {'status': status})
         check('ten requests over HTTP are each answered as the server itself answers them', same,
               [m['method'] for m in direct_in])
+        opening = direct_out[0]['result'].get('instructions', '')
+        check('the server opens by saying that it only reads and where the pipeline is',
+              'This server only reads' in opening and opening.endswith('https://github.com/fan-zhongyu/FLARE-pipeline'),
+              opening[-120:])
         listed = [t['name'] for t in direct_out[1]['result']['tools']]
         check('the tools listed over HTTP are the three that only read',
               sorted(listed) == ['get_table', 'list_fits', 'search_catalogue'], listed)

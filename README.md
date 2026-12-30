@@ -394,6 +394,39 @@ provider, what it costs and what was tested are in
 [agent/README.md](agent/README.md). The evaluation, with its questions,
 checks and results, is in [tests/agent/README.md](tests/agent/README.md).
 
+### The published analyses in a chat application, without installing anything
+
+A server that only reads runs at this address:
+
+```text
+https://flare-tools.thankfulgrass-7c265742.northcentralus.azurecontainerapps.io/mcp
+```
+
+Add it to a chat application that takes a remote server of the Model Context
+Protocol (many call this a custom connector). No login is asked. The
+application then has three of the tools, `list_fits`, `get_table` and
+`search_catalogue`, over the published analyses of the atlas and the trait
+catalogue, with two prompts and eight resources. It starts no analysis and
+reads no file of yours: to run FLARE on your own data, install this
+pipeline.
+
+- The first answer after a pause can take longer: the server stops when
+  nobody uses it and starts again at the next request.
+- What you type and what the model answers go to the provider of your chat
+  application, as always. The server sees the calls of its tools. Its own log
+  has one line per request (time, method, name of the tool, prompt or
+  resource, status, time taken), without the address of the caller and
+  without the arguments of a call.
+- The address is that of a small deployment that may move or stop. This page
+  gives the current one.
+- It was tried once with a chat application and a model (2026-12-30): one
+  recorded test, not an evaluation. The benchmark of
+  [tests/agent/README.md](tests/agent/README.md) was run with `flare-chat`,
+  not through this server.
+
+What the server is, how it was checked and how to run one of your own are in
+[agent/hosted/README.md](agent/hosted/README.md).
+
 ## Reference data packages
 
 One directory per ancestry, `<reference>/<ancestry>/`, with a record

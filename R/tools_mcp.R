@@ -34,6 +34,23 @@ mcp_empty <- function() structure(list(), names = character())
 # TRUE when the tools served are the three that only read.
 mcp_reads_only <- function(tools) !any(setdiff(names(pipeline_tools()), READ_ONLY_SERVER_TOOLS) %in% names(tools))
 
+# The words a server opens with (`instructions` of the reply to initialize).
+# A client hands them to its model whether or not the user picks a prompt, so
+# a server that only reads says here what it cannot do and where the pipeline
+# that can do it is: in a first conversation through such a server the model
+# was asked to run an analysis and could not tell the user where to turn.
+mcp_opening_words <- function(tools) {
+  paste(c(
+    "Tools of the FLARE pipeline. Every number you report must come from a return of these tools,",
+    "with the table it came from. When a tool returns a question, put it to the user; do not answer it yourself.",
+    "The prompt `instructions` holds the full rules.",
+    if (mcp_reads_only(tools)) c(
+      "This server only reads published analyses and the trait catalogue;",
+      "it starts no analysis and reads no file of the user.",
+      "To run FLARE on their own data, the user installs the pipeline:", PIPELINE_REPOSITORY)),
+    collapse = " ")
+}
+
 # Prompts ---------------------------------------------------------------------------
 
 mcp_prompts <- function(tools) {
@@ -128,10 +145,7 @@ mcp_handle <- function(session, line, tools = pipeline_tools(), home = session$h
       protocolVersion = version,
       capabilities = list(tools = mcp_empty(), prompts = mcp_empty(), resources = mcp_empty()),
       serverInfo = list(name = "flare-tools", version = pipeline_version(home)),
-      instructions = paste(
-        "Tools of the FLARE pipeline. Every number you report must come from a return of these tools,",
-        "with the table it came from. When a tool returns a question, put it to the user; do not answer it yourself.",
-        "The prompt `instructions` holds the full rules."))))
+      instructions = mcp_opening_words(tools))))
   }
   if (method == "ping") return(reply(id, mcp_empty()))
   if (method == "tools/list") return(reply(id, list(tools = tool_definitions(tools))))

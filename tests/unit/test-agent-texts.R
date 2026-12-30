@@ -129,6 +129,23 @@ test_that("the server hands out the catalogue and, of each fit of the atlas, man
   expect_identical(vapply(bare, function(r) r$uri, ""), uris[1:2])
 })
 
+test_that("a server that only reads says so when it opens, and where the pipeline is", {
+  session <- open_session(new_dir(), PIPELINE_HOME)
+  opening <- function(tools) {
+    mcp_ask(session, id = 1, method = "initialize", params = list(protocolVersion = "2025-06-18"),
+            tools = tools)$result$instructions
+  }
+  with_all <- opening(pipeline_tools())
+  reading <- opening(served_tools(TRUE))
+  expect_identical(with_all, mcp_opening_words(pipeline_tools()))
+  expect_false(grepl("github.com", with_all, fixed = TRUE))
+  # the words of the full server stand unchanged at the start
+  expect_true(startsWith(reading, with_all))
+  expect_true(grepl("This server only reads", reading, fixed = TRUE))
+  expect_true(endsWith(reading, PIPELINE_REPOSITORY))
+  expect_identical(PIPELINE_REPOSITORY, "https://github.com/fan-zhongyu/FLARE-pipeline")
+})
+
 test_that("a server that only reads lists three tools and refuses the others", {
   reading <- served_tools(TRUE)
   expect_identical(names(reading), c("search_catalogue", "list_fits", "get_table"))

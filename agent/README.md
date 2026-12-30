@@ -230,7 +230,11 @@ Not tested:
   its prompts and resources, the plugin with its three workflow texts, and
   the server that only reads behind its HTTP entry (next section). These
   were checked without a model: the server answers as specified and a client
-  loads the plugin. No model was asked through any of them.
+  loads the plugin. One conversation with a model has gone through the
+  server that only reads: five questions in a chat application on
+  2026-12-30, a recorded test and not an evaluation
+  ([hosted/README.md](hosted/README.md)). No model was asked through the
+  plugin or the prompts.
 
 Treat what the assistant says as a reading aid. The numbers of record are
 the tables of the report, which the pipeline writes with or without it.
@@ -254,9 +258,11 @@ workflow to it (`agent/workflows/`): `explore_published_analysis`,
 resources: the trait catalogue, and per published analysis its manifest and
 its table of factors.
 
-Three things are then different from `flare-chat`, and none was tested with
-a model: the client adds instructions of its own and may have tools of its
-own (reading files, running commands) that the rules above do not bind;
+Three things are then different from `flare-chat`, and none was evaluated
+with a model: the client adds instructions of its own and may have tools of
+its own (reading files, running commands, searching the web) that the rules
+above do not bind, and in the one recorded conversation through the server
+that only reads the application did use such tools beside the server's;
 nothing is cleaned before it is sent; and the three workflows are additions
 that the benchmark was not asked with.
 
